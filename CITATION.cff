@@ -1,9 +1,16 @@
 cff-version: 1.2.0
-message: "Please cite the associated manuscript and the archived release when available."
+message: "Please cite this software release and the associated manuscript. The archive lists a DOI for each version."
 title: "Event Memory and Narrative Dynamics: A Large Language Model Framework for Multidimensional State Spaces"
 type: software
-version: "256-event-compact-1"
+version: "1.1.0"
 authors:
   - family-names: "Sariñana"
     given-names: "Joshua"
+repository-code: "https://github.com/joshua-sarinana/narrative-state-spaces"
+url: "https://github.com/joshua-sarinana/narrative-state-spaces/tree/v1.1.0"
 license: MIT
+abstract: >-
+  Python workflow for quantitative analysis of 256 de-identified event-states
+  and 251 within-participant narrative adjacencies. Version 1.1.0 updates
+  computational figures and documentation for manuscript version 2. The code
+  is licensed under MIT. Data and documentation are licensed under CC BY 4.0.

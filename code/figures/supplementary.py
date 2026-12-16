@@ -23,7 +23,29 @@ INK = '#263238'
 GRAY = '#B9C3CA'
 COLORS = {a: BLUE if a.startswith('D4') else ORANGE for a in AIDS}
 PALETTE = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf']
-PANEL_FILES = {'S1A': 'S1A_MCA_parallel_analysis.png', 'S1C': 'S1C_MCA_inertia.png', 'S1B': 'S1B_MCA_full_space_fidelity.png', 'S1D': 'S1D_MCA_omission_retention.png', 'S2A': 'S2A_Context_social.png', 'S2B': 'S2B_Context_physical.png', 'S2C': 'S2C_Context_internal_simulated.png', 'S2D': 'S2D_Context_virtual_digital.png', 'S2E': 'S2E_Anchor_social.png', 'S2F': 'S2F_Anchor_static_landmark.png', 'S2G': 'S2G_Anchor_goal.png', 'S2H': 'S2H_Anchor_dynamic_landmark.png', 'S3A': 'S3A_Geometric_tradeoffs.png', 'S3B': 'S3B_Basin_occupancy.png', 'S3C': 'S3C_Basin_mean_silhouette.png', 'S4B': 'S4B_All11_feature_routing_4D_10B.png', 'S4A': 'S4A_All11_feature_routing_2D_9B.png', 'S5A': 'S5A_2D_9B_Representational_projection.png', 'S5B': 'S5B_2D_9B_Successor_PCA.png', 'S5C': 'S5C_2D_9B_Procrustes_alignment.png', 'S5D': 'S5D_2D_9B_Complete_profile_distance.png', 'S6A': 'S6A_4D_10B_Visit_collapse.png', 'S6B': 'S6B_2D_9B_Visit_collapse.png', 'S6C': 'S6C_Profile_definition_controls.png', 'S6D': 'S6D_Narrative_order_controls.png'}
+import s5
+PANEL_FILES = {
+    "S1A": "S1A_MCA_parallel_analysis.png",
+    "S1B": "S1B_MCA_full_space_fidelity.png",
+    "S1C": "S1C_MCA_inertia.png",
+    "S1D": "S1D_MCA_omission_retention.png",
+    "S2A": "S2A_Context_social.png",
+    "S2B": "S2B_Context_physical.png",
+    "S2C": "S2C_Context_internal_simulated.png",
+    "S2D": "S2D_Context_virtual_digital.png",
+    "S2E": "S2E_Anchor_social.png",
+    "S2F": "S2F_Anchor_static_landmark.png",
+    "S2G": "S2G_Anchor_goal.png",
+    "S2H": "S2H_Anchor_dynamic_landmark.png",
+    "S3A": "S3A_Geometric_tradeoffs.png",
+    "S3B": "S3B_Basin_mean_silhouette.png",
+    "S4A": "S4A_All11_feature_routing_4D_10B.png",
+    "S4B": "S4B_All11_feature_routing_2D_9B.png",
+    "S6A": "S6A_4D_10B_Visit_collapse.png",
+    "S6B": "S6B_2D_9B_Visit_collapse.png",
+    "S6C": "S6C_Profile_definition_controls.png",
+    "S6D": "S6D_Narrative_order_controls.png"
+}
 
 def require(ok, message):
     if not ok:
@@ -133,7 +155,7 @@ class Renderer:
         for name in ['s1', 's2', 's3', 's4', 's5', 's6']:
             print('Rendering ' + name.upper(), flush=True)
             getattr(self, name)()
-        require(len(self.records) == 25, 'Expected 25 supplementary panels.')
+        require(len(self.records) == 26, 'Expected 26 supplementary panels.')
         (self.out / 'STATISTICS.txt').write_text('Exact statistics and display checks; no new inferential tests.\n\n' + json.dumps(self.stats, indent=2, allow_nan=False) + '\n')
 
     def s1(self):
@@ -202,7 +224,7 @@ class Renderer:
         e = self.csv('events')
         edges = self.csv('edges')
         ref = self.csv('flow_reference')
-        require(len(e) == 256 and len(edges) == 251, 'S3 event/edge counts changed.')
+        require(len(e) == 256 and len(edges) == 251, 'S2 event/edge counts changed.')
         keys = ['participant_id_norm', 'hippo_id_norm']
         lookup = {tuple(v): i for i, v in enumerate(e[keys].values)}
         source = np.array([lookup[v.participant_id_norm, v.source_event] for v in edges.itertuples()])
@@ -231,7 +253,7 @@ class Renderer:
             return (counts, v)
         counts, v = field(np.ones(251, bool))
         for values, col in [(background, 'log1p_smoothed_event_count'), (counts, 'smoothed_source_count'), (v[0], 'mean_delta_Dim0'), (v[1], 'mean_delta_Dim3')]:
-            close(values.ravel(), ref[col].to_numpy(float), 'S3 global field differs from main Figure 2.')
+            close(values.ravel(), ref[col].to_numpy(float), 'S2 global field differs from main Figure 2.')
         cmap = LinearSegmentedColormap.from_list('event_density', ['#fafafa', '#dde8e8', '#a4c1c6', '#668f9c'])
         spec = [('S2A', 'context_type_primary', 'social', 'Social context', 143), ('S2B', 'context_type_primary', 'physical', 'Physical context', 64), ('S2C', 'context_type_primary', 'internal_simulated', 'Internal/simulated context', 30), ('S2D', 'context_type_primary', 'virtual_digital', 'Virtual/digital context', 14), ('S2E', 'anchor_type', 'social', 'Social anchor', 146), ('S2F', 'anchor_type', 'landmark_static', 'Static landmark anchor', 66), ('S2G', 'anchor_type', 'goal', 'Goal anchor', 18), ('S2H', 'anchor_type', 'landmark_dynamic', 'Dynamic landmark anchor', 15)]
         for code, column, value, heading, n in spec:
@@ -286,22 +308,6 @@ class Renderer:
             handles.append(Line2D([], [], marker='o', ms=6, ls='', mfc='white', mec=INK, label='Retained solution'))
             ax.legend(handles=handles, frameon=False, fontsize=8, loc='upper right')
 
-        def occupancy(ax):
-            for i, a in enumerate(AIDS):
-                d = diagnostics[a]
-                mean = float(d.n_events.mean())
-                ax.barh(i, mean, height=0.46, color='#D4E2EC' if a.startswith('D4') else '#EDDDCC', edgecolor=COLORS[a], lw=0.55, zorder=1)
-                vals, ns = np.unique(d.n_events, return_counts=True)
-                ax.scatter(vals, np.full(len(vals), i), s=32, color=COLORS[a], edgecolor='white', lw=0.45, zorder=3)
-                for v, n in zip(vals, ns):
-                    if n > 1:
-                        ax.annotate(f'×{n}', (v, i), xytext=(0, 8), textcoords='offset points', ha='center', va='bottom', fontsize=8)
-            ax.set(yticks=range(5), yticklabels=[LABELS[a] for a in AIDS], xlim=(0, 55), ylim=(-0.65, 4.65), xlabel='Event-states per basin-state')
-            ax.invert_yaxis()
-            title(ax, 'Basin-state occupancy')
-            clean(ax)
-            ax.legend(handles=[Patch(fc='#E0E5E8', ec='#888', lw=0.5, label='Mean'), Line2D([], [], marker='o', ls='', ms=5, color=INK, label='Basin-state')], frameon=False, loc='lower right', fontsize=8)
-
         def silhouette(ax):
             for i, a in enumerate(AIDS):
                 d = diagnostics[a]
@@ -312,12 +318,11 @@ class Renderer:
             title(ax, 'Basin-state separation')
             clean(ax)
         self.single('S3A', tradeoff, size=(7, 5.4))
-        self.single('S3B', occupancy, size=(6.7, 4.6))
-        self.single('S3C', silhouette, size=(6.7, 4.6))
+        self.single('S3B', silhouette, size=(6.7, 4.6))
         self.stats['S3'] = {'requested_configurations': 2496, 'eligible_configurations': 2030, 'mean_occupancy': {LABELS[a]: 256 / len(diagnostics[a]) for a in AIDS}, 'all_screen_circle_alpha': 1.0, 'screen_circle_area': 15, 'selected_circle_area': 42, 'all_occupancy_points_share_row_y': True}
 
     def s4(self):
-        for code, a in zip(['S4B', 'S4A'], MAIN):
+        for code, a in zip(['S4A', 'S4B'], MAIN):
             d = self.csv('all11_pairs_' + a)
             st = self.csv('all11_stats_' + a).iloc[0]
             x = d.feature_profile_similarity_cosine.to_numpy(float)
@@ -336,48 +341,11 @@ class Renderer:
             self.stats[code] = {'pearson_r': float(st.pearson_r), 'nominal_two_sided_p': float(st.pearson_permutation_p_two_sided), 'basin_pairs': len(d)}
 
     def s5(self):
-        a = AIDS[3]
-        cent = self.csv('centroids_' + a, True)
-        pca = self.csv('pca', True)
-        align = self.csv('aligned')
-        d = self.csv('event_pairs_' + a)
-        v = self.csv('pca_variance')
-        st = row(self.csv('event_stats_' + a), geometry_D=4, representation='full_profile')
-        pr = self.csv('procrustes_stats').iloc[0]
-        self.s5_centroids = cent
-        require(len(cent) == 9, 'Expected nine basin-states.')
-        labels = list(cent.index.astype(str))
-        x = cent[['Dim0', 'Dim3']].to_numpy(float)
-        y = pca.iloc[:, :2].to_numpy(float)
-
-        def map_panel(ax, xy, names, opened):
-            lim = bounds([xy])
-            ax.scatter(*xy.T, s=68, facecolors='white' if opened else PALETTE[:9], edgecolors=PALETTE[:9] if opened else 'black', linewidths=1.25 if opened else 0.65, zorder=3)
-            ax.set(xlim=lim[0], ylim=lim[1], xlabel=names[0], ylabel=names[1])
-            ax.set_aspect('equal')
-            clean(ax)
-            title(ax, 'Successor projection' if opened else 'Representational projection')
-            basin_labels(ax, xy, labels)
-        self.single('S5A', lambda ax: map_panel(ax, x, ['Dim0', 'Dim3'], False))
-        self.single('S5B', lambda ax: map_panel(ax, y, ['Successor PC1', 'Successor PC2'], True))
-
-        def alignment(ax):
-            u = align[['terrain_x', 'terrain_y']].to_numpy(float)
-            v = align[['predictive_x', 'predictive_y']].to_numpy(float)
-            lim = bounds([u, v], 0.22)
-            for i, c in enumerate(PALETTE[:9]):
-                ax.plot([u[i, 0], v[i, 0]], [u[i, 1], v[i, 1]], color='#B1B6BC', lw=0.75, zorder=1)
-                ax.scatter(*u[i], s=68, c=c, edgecolor='black', lw=0.65, zorder=3)
-                ax.scatter(*v[i], s=68, facecolor='white', edgecolor=c, lw=1.25, zorder=4)
-            ax.set(xlim=lim[0], ylim=lim[1], xlabel='Normalized aligned coordinate 1', ylabel='Normalized aligned coordinate 2')
-            ax.set_aspect('equal')
-            clean(ax)
-            title(ax, 'Procrustes alignment')
-            basin_labels(ax, np.vstack([u, v]), labels + labels)
-        self.single('S5C', alignment, size=(6.1, 5.1))
-        self.distance('S5D', a, d.geometry_distance.to_numpy(float), d.predictive_distance.to_numpy(float), 'Complete successor profiles')
-        close(np.corrcoef(d.geometry_distance.astype(float), d.predictive_distance.astype(float))[0, 1], float(st.pearson_r), 'S7 r differs.')
-        self.stats['S5'] = {'pearson_r': float(st.pearson_r), 'nominal_p': float(st.two_sided_common_label_permutation_p), 'procrustes_disparity': float(pr.procrustes_disparity), 'procrustes_p': float(pr.lower_tail_permutation_p), 'successor_PC1_PC2_percent': float(100 * v.variance_ratio.iloc[:2].astype(float).sum())}
+        local = self.paths['centroids_' + AIDS[0]].parents[2]
+        panels, self.stats['S5'] = s5.build(local, self.out)
+        for p in panels:
+            self.records.append({'review_id':'S5'+p['panel'], 'file':'panels/'+p['filename'],
+                                 'letters_embedded':False})
 
     def distance(self, code, a, x, y, heading, limits=None):
 
@@ -447,3 +415,37 @@ class Renderer:
         self.single('S6D', order, size=(7.4, 4.8))
         self.stats['S6C'] = {'profiles': names, 'r': vals.tolist(), 'nominal_label_permutation_p': ps.tolist(), 'stars': [[stars(p) for p in line] for line in ps]}
         self.stats['S6D'] = [{'solution': LABELS[a], 'narrated_r': float(row(orders, assignment_id=a, order='narrated').pearson_r), 'reversed_r': float(row(orders, assignment_id=a, order='reversed').pearson_r), 'narrated_order_shuffle_p': float(row(orders, assignment_id=a, order='narrated').order_shuffle_p_upper_tail)} for a in AIDS]
+
+
+def draw_occupancy(ax,diagnostics):
+    """Style the Figure 3A occupancy asset without changing its encoding."""
+    for i,a in enumerate(AIDS):
+        d=diagnostics[a]
+        mean=float(d.n_events.mean())
+        ax.barh(i,mean,height=.32,
+                color='#E8F0F6' if a.startswith('D4') else '#F4ECE2',
+                edgecolor='#98B5CC' if a.startswith('D4') else '#D2B392',
+                lw=.55,zorder=1)
+        vals,ns=np.unique(d.n_events,return_counts=True)
+        ax.scatter(vals,np.full(len(vals),i),s=42,color=COLORS[a],
+                   edgecolor='white',lw=.45,zorder=3)
+        for v,n in zip(vals,ns):
+            if n>1:
+                ax.annotate(f'×{n}',(v,i),xytext=(0,8),
+                            textcoords='offset points',ha='center',
+                            va='bottom',fontsize=10,color='black')
+    ax.set(yticks=range(5),yticklabels=[LABELS[a] for a in AIDS],
+           xlim=(0,55),ylim=(-.65,4.80),xticks=np.arange(0,51,10))
+    ax.invert_yaxis()
+    clean(ax)
+    ax.tick_params(axis='both',labelsize=11.5,length=3.5,width=.65,pad=5)
+    ax.set_xlabel('Event-states per basin-state',fontsize=13,labelpad=8)
+    ax.set_title('Basin-State Occupancy',loc='center',fontsize=18,
+                 weight='normal',pad=18)
+    ax.legend(handles=[Patch(fc='#E8EDF1',ec='#9DAAB3',lw=.55,label='Mean'),
+                       Line2D([],[],marker='o',ls='',ms=6.5,color=INK,
+                              markeredgecolor='white',markeredgewidth=.45,
+                              label='Basin-state')],
+              frameon=False,loc='lower right',fontsize=10,
+              handlelength=1.5,handletextpad=.6,labelspacing=.35,
+              borderaxespad=.3)

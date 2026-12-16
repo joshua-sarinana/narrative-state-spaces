@@ -1,2 +1,5 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Use the same text bytes in the working tree and source archives.
+* text=auto eol=lf
+*.xlsx binary
+*.png binary
+*.zip binary

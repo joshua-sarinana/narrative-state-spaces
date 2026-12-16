@@ -162,7 +162,7 @@ def draw_geometry(ax, events, axes=(0, 3), letter='A', limits=None):
         center = xy.mean(axis=0)
         ax.scatter(*center, marker='X', c=color, edgecolors='#202020', linewidths=0.65, s=63, zorder=5)
         ax.annotate(f'C{cluster}', center, xytext=(6, 7), textcoords='offset points', fontsize=8.5, fontweight='semibold', bbox=dict(facecolor='white', edgecolor='none', alpha=0.85, pad=0.8), zorder=6)
-    style_axes(ax, '2-D Projection', cols[0], cols[1], letter)
+    style_axes(ax, 'Feature Space Clusters', cols[0], cols[1], letter)
     ax.set_aspect('equal', adjustable='box')
     if limits is not None:
         ax.set_xlim(*limits[0])
@@ -185,7 +185,7 @@ def draw_flow(ax, field, letter='B'):
     ax.set_xlim(xc[0], xc[-1])
     ax.set_ylim(yc[0], yc[-1])
     ax.set_aspect('equal', adjustable='box')
-    style_axes(ax, 'Global Single-Step Transitions', 'Dim0', 'Dim3', letter)
+    style_axes(ax, 'Observed Transition Field', 'Dim0', 'Dim3', letter)
 
 def draw_distance(ax, pairs, letter='C'):
     x, y = (pairs.centroid_distance_D4.to_numpy(), pairs.transition_probability.to_numpy())

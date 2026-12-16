@@ -1,0 +1,10 @@
+/outputs/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+._*
+.ipynb_checkpoints/
+.pytest_cache/
+~$*

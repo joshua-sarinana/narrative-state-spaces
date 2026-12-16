@@ -1,21 +1,10 @@
-# Release revision
+# Version 1.1.0
 
-The 256-event scientific analysis code and source CSV are retained. The public master table now uses the existing neutral identifiers and contains 46 fields that can be reconstructed from the public workflow. Its coordinates, macro-cluster memberships and five basin assignments match the previous release references exactly.
+This release accompanies manuscript version 2 of *Event Memory and Narrative Dynamics*. The numerical workflow, 256-event public dataset, five retained basin solutions, reference values and statistical settings are unchanged.
 
-The 66 separate reference CSVs are replaced by the master table and one quantitative-checks JSON containing 52 checks. The 32 saved analysis exports are omitted. Six duplicate codebook CSVs are omitted because the workbook contains all six sheets. The 25 publication supplementary CSVs remain represented by the manuscript's supplementary-table document. The 13 extended publication tables are preserved in EXTENDED_RESULTS.md, including their statistical notes. The ambiguous Model column in the extended macro-cluster comparison is split into MCA dimensions and Macro-clusters.
+- Updated the main and supplementary renderers for Figures 2–5 and S1–S6. The figure stage writes 18 main PNGs, 26 supplementary PNGs and a density key.
+- Added the complete successor matrix, B2 profile, 15 geometry comparisons, both Figure 5D plots, and all six Figure S5 projections and alignments. Added exports for the B2-to-B1 example and Table S4B.
+- Updated the panel map, legends, citation metadata and availability statements.
+- Corrected the data dictionary checksum for Git-distributed text files and set LF line endings for text. The public data and dictionary contents are unchanged from the archived v1.0.0 source ZIP.
 
-Full-precision data and numerical tolerances remain separate from publication rounding. The pipeline generates the detailed outputs. The compact verifier retains the full 54-axis coordinate check, event memberships, selected-solution checks, transition and successor matrices, principal results and specified sensitivity comparisons. It does not retain every exhaustive diagnostic comparison from the previous package.
-
-The runner no longer requires reference files to execute calculations. The verifier checks the compact reference files. A new analysis stage rebuilds the master table without reading either reference file. The analysis-only verifier does not require figure rendering.
-
-## Supplement S7 alignment
-
-Replace the two paragraphs beginning “Publication tables are supplied as CSV files” and “Extended tables cited above are in tables/extended/” with the following text. The surrounding S7 paragraphs can remain.
-
-The supplementary-table document provides the publication tables. The public reproducibility package consolidates the complete or relocated tables in documentation/EXTENDED_RESULTS.md, retaining their reported rounding and statistical notes. This file includes the original analysis-workbook field inventory, corpus unit inventory, extended macro-cluster comparisons, basin-construction settings, complete conditioned-routing results and condition support, the successor discount and geometry sweep, all five Procrustes comparisons, participant-exclusion estimates, transition-unit comparisons, complete order-control and profile-definition results, and exploratory basin recurrence. The public 19-field input has a separate dictionary at data/DATA_DICTIONARY.csv.
-
-The public master table integrates the 256 event-states with their feature variables, neutral identifiers, narrative order, Dim0–Dim12 coordinates, macro-cluster membership and all five basin-state assignments. It is rebuilt from the public input and computed analysis outputs. Its field definitions and source mappings are documented in documentation/MASTER_TABLE.md and provenance/MASTER_TABLE.json. The stored master table and reference_outputs/quantitative_checks.json provide compact verification targets. Detailed analysis outputs are generated under outputs/, with their producers identified in documentation/RESULT_TO_CODE.md.
-
-## Verification scope of this revision
-
-The validation report documents the checks executed for this revision. Repackaging and comparison with inherited references do not constitute a fresh full run of basin selection and every downstream permutation analysis.
+Use Python 3.12 and the pinned requirements in a fresh checkout. The [README](../README.md) gives the commands. The [verification guide](VERIFICATION.md) describes the comparison criteria and scope.
