@@ -19,3 +19,11 @@ The reference directory contains two files: the public master table and the quan
 The exhaustive basin-screen table is checked by requested, fitted and eligible configuration counts, together with the retained candidate and final-selection tables. Detailed recurrence, condition-support and exhaustive projection diagnostics remain generated outputs. They are not all stored as reference targets in this compact release. The supplied reference targets are inherited numerical benchmarks; repackaging them does not constitute a fresh complete run.
 
 Use `python code/verify_reproduction.py --group analysis` after `python code/run_pipeline.py --group analysis` to check the numerical workflow without requiring figure rendering. The default verifier requires all configured stages. `--completed-only` remains a partial diagnostic and never reports complete reproduction.
+
+## Source integrity and version 2 panels
+
+On macOS, run `shasum -a 256 -c SHA256SUMS.txt` at the repository root. On systems with GNU coreutils, run `sha256sum -c SHA256SUMS.txt`. The checksum list includes `provenance/RELEASE_MANIFEST.json` and both Git configuration files. The manifest excludes its own digest and the checksum list. The list excludes its own digest.
+
+The figure stage checks that the two empirical network displays cover the same 80 directed pairs and 251 adjacencies. It cross-checks the complete-profile correlations against the separate cross-solution analysis and checks the all-geometry Holm decisions. The Figure S5 renderer replays the two sets of 10,000 permutations and checks the coordinate transforms, alignment residuals, axis limits, label placement and PNG content. It counts ties in the lower tail using the observed disparity from the same run.
+
+The panel manifest records the generated images and their digests. Font rendering and image encoding can vary across platforms. Numerical verification and file integrity have distinct roles. See [the release validation record](RELEASE_VALIDATION.json) for the checks performed while preparing version 1.1.0.

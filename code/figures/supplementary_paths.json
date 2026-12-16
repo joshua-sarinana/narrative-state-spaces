@@ -21,14 +21,8 @@
   "all11_pairs_D2_K9_L8_U50": "outputs/downstream/local/D2_K9_L8_U50/feature_all11/pairwise_basin_similarity.csv",
   "all11_stats_D2_K9_L8_U50": "outputs/downstream/local/D2_K9_L8_U50/feature_all11/feature_routing_stats.csv",
   "centroids_D2_K9_L8_U50": "outputs/downstream/local/D2_K9_L8_U50/geometry_090/centroids_D4.csv",
-  "event_pairs_D2_K9_L8_U50": "outputs/downstream/local/D2_K9_L8_U50/geometry_090/pairs_D4_full_profile.csv",
-  "event_stats_D2_K9_L8_U50": "outputs/downstream/local/D2_K9_L8_U50/geometry_090/distance_correspondence.csv",
   "visit_matrix_D2_K9_L8_U50": "outputs/downstream/controls/D2_K9_L8_U50/sequence_controls/visit_successor_matrix.csv",
   "visit_stats_D2_K9_L8_U50": "outputs/downstream/controls/D2_K9_L8_U50/sequence_controls/visit_geometry_correspondence.csv",
-  "pca": "outputs/downstream/local/D2_K9_L8_U50/geometry_090/successor_pca_coordinates.csv",
-  "pca_variance": "outputs/downstream/local/D2_K9_L8_U50/geometry_090/successor_pca_variance.csv",
-  "aligned": "outputs/downstream/local/D2_K9_L8_U50/geometry_090/procrustes_aligned_coordinates.csv",
-  "procrustes_stats": "outputs/downstream/local/D2_K9_L8_U50/geometry_090/geometry_diagnostics.csv",
   "profiles": "outputs/downstream/robustness/comparisons/profile_definitions.csv",
   "orders": "outputs/downstream/robustness/comparisons/event_order.csv"
 }

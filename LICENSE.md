@@ -26,14 +26,9 @@ Copyright (c) 2026 Joshua Sariñana
 To view the license, see `licenses/CC-BY-4.0.txt` or visit:
 https://creativecommons.org/licenses/by/4.0/
 
-Preferred attribution:
+## Preferred attribution
 
-Sariñana, J. (2026). Public reproducibility materials for
-“Event Memory and Narrative Dynamics: A Large Language Model Framework for Multidimensional State Spaces”
-(256-event compact release, revision 1). Repository and archival DOI pending.
-
-Add the archival repository and DOI consistently to this citation,
-README.md and CITATION.cff after deposition.
+Sariñana, J. (2026). *Event Memory and Narrative Dynamics: A Large Language Model Framework for Multidimensional State Spaces*. Public reproducibility materials, version 1.1.0. [GitHub](https://github.com/joshua-sarinana/narrative-state-spaces/tree/v1.1.0). [Zenodo version history](https://doi.org/10.5281/zenodo.23050871).
 
 ## Exclusions
 

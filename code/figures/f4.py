@@ -284,8 +284,7 @@ def route_edge(centers, boxes, bounds, i, j, reciprocal, existing, radii=None):
 def draw_network(d, which, path, dpi, letter, title):
     fig = plt.figure(figsize=PANEL_SIZE)
     ax = inches_axes(fig, 0.82, 0.65, 5.95, 4.3)
-    low, high = d['limits']
-    ax.set(xlim=(low[0], high[0]), ylim=(low[1], high[1]), xlabel='Dim0', ylabel='Dim3', aspect='equal')
+    ax.set(xlim=XLIM, ylim=YLIM, xlabel='Dim0', ylabel='Dim3', aspect='equal')
     ax.spines[['top', 'right']].set_visible(False)
     ax.tick_params(labelsize=9)
     xy = d['centroids'][['Dim0', 'Dim3']].to_numpy()
@@ -355,7 +354,6 @@ def draw_empirical_3d(d, depth, path, dpi):
         axis.set_major_locator(MaxNLocator(nbins=5))
         axis.set_pane_color((0.95, 0.95, 0.95, 1))
         axis._axinfo['grid'].update(color=(0.64, 0.66, 0.68, 0.75), linewidth=0.6, linestyle='-')
-    panel_title(fig, 'A', 'Empirical Transition Network')
     fig.canvas.draw()
     projection = np.column_stack(proj3d.proj_transform(*xyz.T, ax.get_proj())[:2])
     pixel_xy = ax.transData.transform(projection)
@@ -433,31 +431,117 @@ def draw_empirical_3d(d, depth, path, dpi):
     probe = xyz.mean(axis=0)
     pp = np.column_stack(proj3d.proj_transform(*np.array([probe, probe + [1, 0, 0], probe + [0, 0, 1]]).T, ax.get_proj())[:2])
     require(pp[1, 0] > pp[0, 0] and pp[2, 1] > pp[0, 1], 'Dim0 must increase rightward and Dim3 upward.')
-    draw_size_key_inside(fig)
     save_png(fig, path, dpi)
     return records
 
-def draw_contrast(d, path, dpi):
-    fig = plt.figure(figsize=(4.8, 5.6))
-    ax = inches_axes(fig, 1.44, 0.92, 3.08, 3.85)
-    vals = d['stats'].contrast.to_numpy(float)
-    ax.axvline(0, color='#909090', lw=0.8)
-    ax.hlines([2, 1, 0], 0, vals, color='#798FA1', lw=2)
-    ax.scatter(vals, [2, 1, 0], color='#34495A', s=45, zorder=3)
-    ax.set(xlim=(-0.008, 0.2), ylim=(-0.5, 2.5), yticks=[2, 1, 0], yticklabels=FAMILY_NAMES, xticks=[0, 0.05, 0.1, 0.15, 0.2], xlabel='Shuffled mean − observed\nmean cosine similarity')
-    ax.tick_params(axis='y', length=0, labelsize=10)
-    ax.tick_params(axis='x', labelsize=9)
-    ax.spines[['top', 'right', 'left']].set_visible(False)
-    panel_title(fig, 'E', 'Full-network conditioning contrast')
-    save_png(fig, path, dpi)
 
-def draw_size_key_inside(fig):
-    ax = fig.add_axes([0.12, 0.018, 0.76, 0.125], zorder=20)
-    ax.set(xlim=(0, 1), ylim=(0, 1), xticks=[], yticks=[])
-    ax.set_facecolor('white')
-    for spine in ax.spines.values():
-        spine.set_linewidth(0.7)
-    ax.text(0.5, 0.73, 'Basin event count (circle area)', ha='center', va='center', fontsize=9)
-    for x, count in zip([0.16, 0.43, 0.7], [10, 25, 50]):
-        ax.scatter([x], [0.3], s=OCCUPANCY_AREA_PER_EVENT * count, c='#AAAAAA', edgecolors='black', linewidths=0.9)
-        ax.text(x + 0.05, 0.3, f'{count} events', fontsize=8.5, va='center')
+XLIM, YLIM = (-1.58, 1.07), (-1.46, 1.10)
+
+PANE = (.95,.95,.95,1.)
+GRID = (.64,.66,.68,.75)
+GRID_LINEWIDTH=.6
+
+
+
+def draw_empirical_2d(d, path, dpi):
+    from matplotlib.patches import PathPatch
+    from matplotlib.ticker import MultipleLocator
+    xy = d['centroids'][['Dim0','Dim3']].to_numpy()
+    sizes = d['occupancy']
+    C = d['networks']['unconditional']['counts']
+    font = 'DejaVu Sans'
+    plt.rcParams.update({'font.family':font,'font.size':10,
+                         'axes.linewidth':.7, 'pdf.fonttype':42, 'ps.fonttype':42})
+    fig=plt.figure(figsize=(7.2,5.6),facecolor='white')
+    # Full panel content, no panel heading/size key and no legend.
+    ax=fig.add_axes([.125,.115,.81,.835])
+    ax.set_aspect('equal',adjustable='box')
+    ax.set_xlim(*XLIM);ax.set_ylim(*YLIM)
+    ax.set_xlabel('Dim0',labelpad=6,fontsize=10)
+    ax.set_ylabel('Dim3',labelpad=6,fontsize=10)
+    ax.set_facecolor(PANE)
+    ax.xaxis.set_major_locator(MultipleLocator(.5))
+    ax.yaxis.set_major_locator(MultipleLocator(.5))
+    ax.grid(True,color=GRID,linewidth=GRID_LINEWIDTH,linestyle='-')
+    ax.set_axisbelow(True)
+    ax.spines[['top','right']].set_visible(False)
+    ax.tick_params(labelsize=9)
+    fig.canvas.draw()
+    scale=fig.dpi/72
+    centers=ax.transData.transform(xy)/scale
+    areas=OCCUPANCY_AREA_PER_EVENT * sizes
+    radii=np.sqrt(areas)/2 + .45
+    # Nodes and labels do NOT move as a function of transition count or edge routing.
+    labels, bounds=place_labels(ax, centers, set(range(10)),dense=True,radii=radii)
+    chosen=[(i,j) for i in range(10) for j in range(10) if C[i,j]>0]
+    keys=set(chosen)
+    chosen.sort(key=lambda ij:(ij[0]!=ij[1],-float(np.linalg.norm(centers[ij[1]]-centers[ij[0]])),ij))
+    existing,arrow_pts=[],[]
+    path_artists=[];arrow_artists=[];edge_records=[]
+    for i,j in chosen:
+        delta=centers[j]-centers[i];length=np.linalg.norm(delta)
+        if i==j or length<radii[i]+radii[j]+18:
+            v,_,_=route_edge(centers,labels,bounds,i,j,(j,i) in keys and i!=j,existing,radii)
+        else:
+            normal=np.array([-delta[1],delta[0]])/length
+            bend=4.0 if (j,i) in keys else 0.0
+            a,b=centers[i],centers[j]
+            c1,c2=a+delta/3+bend*normal,a+2*delta/3+bend*normal
+            start=a+(radii[i]+2)*(c1-a)/np.linalg.norm(c1-a)
+            end=b-(radii[j]+4)*(b-c2)/np.linalg.norm(b-c2)
+            v=np.array([start,c1,c2,end])
+        loc=empirical_arrow_location(v,centers,radii,labels,arrow_pts)
+        # Exactly the v5 alternative search if clearance is inadequate.
+        if loc[3]<3:
+            candidates=[]
+            if i==j:
+                for growth in (1.2,1.6,2.1):
+                    for deg in np.arange(0,360,30):
+                        t=np.deg2rad(deg)
+                        rot=np.array([[np.cos(t),-np.sin(t)],[np.sin(t),np.cos(t)]])
+                        candidate=(v-centers[i])@rot.T
+                        candidate[1:3]*=growth
+                        candidates.append(candidate+centers[i])
+            else:
+                normal=np.array([-delta[1],delta[0]])/length
+                for bend in (8,-8,16,-16,24,-24,36,-36,54,-54):
+                    a,b=centers[i],centers[j]
+                    c1,c2=a+delta/3+bend*normal,a+2*delta/3+bend*normal
+                    start=a+(radii[i]+2)*(c1-a)/np.linalg.norm(c1-a)
+                    end=b-(radii[j]+4)*(b-c2)/np.linalg.norm(b-c2)
+                    candidates.append(np.array([start,c1,c2,end]))
+            best=(loc[0],v,loc)
+            for candidate in candidates:
+                x=empirical_arrow_location(candidate,centers,radii,labels,arrow_pts)
+                if x[0]<best[0]:best=(x[0],candidate,x)
+                if x[3]>=4:break
+            _,v,loc=best
+        _,tip,stem,clearance,points=loc
+        # Do not invent clearances: strictly apply original v5 safety contract.
+        assert clearance >= 3, (i+1,j+1,clearance)
+        data_v=ax.transData.inverted().transform(v*scale)
+        curve=MplPath(data_v,[MplPath.MOVETO,MplPath.CURVE4,MplPath.CURVE4,MplPath.CURVE4])
+        patch=PathPatch(curve,fill=False,lw=EDGE_WIDTH,color='#48799D',alpha=.48,
+                       zorder=4,capstyle='round',joinstyle='round')
+        ax.add_patch(patch);path_artists.append(patch)
+        q=ax.transData.inverted().transform(points[[stem,tip]]*scale)
+        arrow=FancyArrowPatch(q[0],q[1],arrowstyle='-|>',mutation_scale=7,shrinkA=0,shrinkB=0,
+                              lw=EDGE_WIDTH,color='#48799D',alpha=.85,
+                              zorder=5,capstyle='round',joinstyle='round')
+        ax.add_patch(arrow);arrow_artists.append(arrow)
+        arrow_pts.append(points[tip]);existing.append(points[::2])
+        edge_records.append({'source':f'B{i+1}','target':f'B{j+1}','count':int(C[i,j]),'source_outgoing':int(C[i].sum()),'self_transition':i==j,'arrow_clearance_pt':float(clearance)})
+    nodes=ax.scatter(xy[:,0],xy[:,1],s=areas,c=COLORS[:10],edgecolors='black',linewidths=.9,zorder=8)
+    # Compare actual rendered artist parameters against the supplied original script.
+    assert len(path_artists)==len(arrow_artists)==np.count_nonzero(C)==80
+    assert np.array_equal(nodes.get_sizes(),areas)
+    assert all(x.get_linewidth()==EDGE_WIDTH and x.get_alpha()==.48 for x in path_artists)
+    assert all(x.get_linewidth()==EDGE_WIDTH and x.get_alpha()==.85 for x in arrow_artists)
+    assert all(np.allclose(g.get_color(),GRID) and g.get_linewidth()==GRID_LINEWIDTH
+               for g in [*ax.get_xgridlines(),*ax.get_ygridlines()])
+    assert np.allclose(ax.get_facecolor(),PANE)
+    assert ax.get_title()=='' and ax.get_legend() is None
+
+    fig.savefig(path, dpi=dpi, facecolor='white', bbox_inches='tight', pad_inches=.11)
+    plt.close(fig)
+    return edge_records

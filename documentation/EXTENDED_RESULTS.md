@@ -140,7 +140,7 @@ Condition-specific counts, routing matrices, and support masks are retained in t
 | 2-D 8-Basin | 0.90 | 0.684 / 0.001 | 0.662 / 0.002 | 0.655 / 0.003 |
 | 2-D 8-Basin | 0.95 | 0.685 / 0.001 | 0.663 / 0.002 | 0.657 / 0.003 |
 
-## Procrustes all solutions
+## Two-dimensional alignment across basin solutions (Table S4B)
 
 | Basin solution | Successor PC1 fraction | Successor PC2 fraction | Cumulative fraction | Procrustes disparity | Lower-tail p | Permutations |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -149,6 +149,8 @@ Condition-specific counts, routing matrices, and support masks are retained in t
 | 4-D 6-Basin | 0.277 | 0.256 | 0.533 | 0.398 | 0.066 | 10,000 |
 | 2-D 9-Basin | 0.206 | 0.185 | 0.391 | 0.943 | 0.209 | 10,000 |
 | 2-D 8-Basin | 0.232 | 0.182 | 0.415 | 0.617 | 0.044 | 10,000 |
+
+Variance entries are fractions of total successor-profile variance. Cumulative fractions use unrounded components. Procrustes alignment compares Dim0 × Dim3 centroids with Successor PC1 × PC2. Smaller disparities indicate closer alignment. Figure S5 shows the 4-D ten-basin and six-basin solutions. Table S4A and Figure 5C–D report complete-profile distance correspondence. For the ten-basin solution, the secondary comparison between 4-D centroid distances and distances in the two-component successor projection gave r = 0.512, nominal p = 0.027.
 
 ## Participant exclusion complete
 

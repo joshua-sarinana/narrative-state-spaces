@@ -1,6 +1,10 @@
 # Event Memory and Narrative Dynamics
 
-Public computational release for *Event Memory and Narrative Dynamics: A Large Language Model Framework for Multidimensional State Spaces* by Joshua Sariñana. This package is the 256-event compact release, revision 1.
+Public computational release for *Event Memory and Narrative Dynamics: A Large Language Model Framework for Multidimensional State Spaces* by Joshua Sariñana. Version 1.1.0 accompanies manuscript version 2.
+
+[GitHub source](https://github.com/joshua-sarinana/narrative-state-spaces/tree/v1.1.0) · [Zenodo version history](https://doi.org/10.5281/zenodo.23050871) · [Release notes](documentation/RELEASE_NOTES.md) · [Figure panels](documentation/FIGURE_PANELS.md)
+
+Version 1.1.0 updates the figure renderers and fixes the data dictionary checksum for Git source archives. The frozen data, analysis methods, seeds, run settings, reference tables and numerical tolerances are unchanged from version 1.0.0. Start in a clean directory. Outputs created with earlier code have different run signatures.
 
 ## Start here
 
@@ -13,13 +17,22 @@ The de-identified master table in `reference_outputs/master_regime_table_eventle
 Use Python 3.12 and the pinned dependencies in a dedicated environment. Run these commands from the extracted package directory.
 
 ```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 python code/run_pipeline.py --list
 python code/run_pipeline.py --workers 4 --group analysis
 python code/verify_reproduction.py --group analysis
 ```
 
-To include computational figure panels, omit `--group analysis` from both commands. The pipeline reuses completed stages only when their recorded output hashes and source configuration match.
+To run the complete workflow including the figures, use the following commands in the same environment.
+
+```bash
+python code/run_pipeline.py --workers 4
+python code/verify_reproduction.py
+```
+
+The pipeline reuses completed stages only when their recorded output hashes and source configuration match.
 
 For a short input and boundary check, run `python code/run_pipeline.py --through 01_boundaries --group analysis`, followed by `python code/verify_reproduction.py --completed-only --group analysis`. This is a partial check. The full workflow includes the basin screen, omission fits, 10,000-draw downstream analyses and 1,000,000-draw sequence analyses. Full execution can be lengthy.
 
@@ -49,4 +62,12 @@ Original participant and event identifiers, narrative text, excerpts, specific-a
 
 `documentation/RESULT_TO_CODE.md` maps manuscript results to their producers. `documentation/MASTER_TABLE.md` explains the integrated table. `documentation/EXTENDED_RESULTS.md` retains the 13 extended publication tables cited by the supplementary methods. `documentation/VERIFICATION.md` defines comparison coverage and distinguishes partial checks from full reproduction.
 
-Figure scripts export individual panels and supporting data. Manual composition and the conceptual Figure 1 are outside numerical reproduction. Code is MIT licensed; data and documentation are CC BY 4.0. Citation and availability metadata remain pending deposition.
+## Figure output
+
+The final stage writes `outputs/figures/PANEL_MANIFEST.json` with the relative path, pixel dimensions and SHA-256 digest of each exported image. The 18 main images include separate upper and lower plots for Figure 5D. The 26 supplementary images include all six Figure S5 panels. The density key for Figure S2 is separate. Individual images have a 2,400-pixel long axis and 300 ppi metadata. Panel letters belong to the final page layout.
+
+The plotting stage reads computed numerical outputs. It exports the B2-to-B1 calculation and full-precision and publication-rounded Table S4B data under `outputs/figures/plot_data/`. [The panel map](documentation/FIGURE_PANELS.md) distinguishes the complete-profile comparisons in Figure 5 from the two-dimensional displays in Figure S5.
+
+## Citation and reuse
+
+Choose the version-specific DOI for 1.1.0 from the Zenodo version history when citing this release. The [availability statement](AVAILABILITY_STATEMENTS.md) describes the scope of the public materials. The software uses the MIT License. Data and documentation use CC BY 4.0. See [LICENSE.md](LICENSE.md).
